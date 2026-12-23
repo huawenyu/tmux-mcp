@@ -143,7 +143,7 @@ server.tool(
 
 server.tool(
   "list_panes",
-  "List panes in a tmux target. Pass a session name ('work') or session:window ('work:0'). When only a session name is passed, lists all panes across all windows in that session. Returns pane index, size, active status, and running command. If there is only one pane, auto-select it without asking. If multiple, present them as choices and ask the user which pane to use.",
+  "List panes in a tmux target. Pass a session name ('work') or session:window ('work:0'). When only a session name is passed, lists all panes across all windows in that session. Returns pane index, window index, pane ID, title, size, active status, running command, dead flag (pane_dead, 0/1), and window activity (epoch seconds). If there is only one pane, auto-select it without asking. If multiple, present them as choices and ask the user which pane to use.",
   {
     target: z.string().describe("Session name or 'session:window'"),
   },
@@ -152,11 +152,11 @@ server.tool(
       validateTarget(target, "target");
       const isSessionOnly = !target.includes(":");
       const args = isSessionOnly
-        ? ["list-panes", "-s", "-t", target, "-F", "#{pane_index}\t#{pane_title}\t#{pane_width}x#{pane_height}\t#{?pane_active,active,}\t#{pane_current_command}\t#{window_index}"]
-        : ["list-panes", "-t", target, "-F", "#{pane_index}\t#{pane_title}\t#{pane_width}x#{pane_height}\t#{?pane_active,active,}\t#{pane_current_command}\t#{window_index}"];
+        ? ["list-panes", "-s", "-t", target, "-F", "#{pane_index}\t#{pane_title}\t#{pane_width}x#{pane_height}\t#{?pane_active,active,}\t#{pane_current_command}\t#{window_index}\t#{pane_id}\t#{pane_dead}\t#{window_activity}"]
+        : ["list-panes", "-t", target, "-F", "#{pane_index}\t#{pane_title}\t#{pane_width}x#{pane_height}\t#{?pane_active,active,}\t#{pane_current_command}\t#{window_index}\t#{pane_id}\t#{pane_dead}\t#{window_activity}"];
       const raw = await tmux(...args);
       const panes = raw.split("\n").filter(Boolean).map((line) => {
-        const [index, title, size, active, command, windowIndex] = line.split("\t");
+        const [index, title, size, active, command, windowIndex, paneId, paneDead, windowActivity] = line.split("\t");
         return {
           index: Number(index),
           window: Number(windowIndex),
@@ -164,6 +164,9 @@ server.tool(
           size,
           active: active === "active",
           command,
+          pane_id: paneId,
+          pane_dead: Number(paneDead),
+          window_activity: Number(windowActivity),
         };
       });
       return JSON.stringify(panes, null, 2);

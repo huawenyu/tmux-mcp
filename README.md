@@ -60,7 +60,7 @@ Lists panes inside a session or window.
 |---|---|---|
 | `target` | string | Session name (`work`) or `session:window` (`work:0`) |
 
-Returns: pane index, title, dimensions (e.g. `220x50`), whether it's active, running command.
+Returns: pane index, window index, pane ID (`pane_id`, e.g. `%3`), title, dimensions (e.g. `220x50`), whether it's active, running command, dead flag (`pane_dead`, 0/1), and window activity (`window_activity`, epoch seconds of the last activity in the pane's window).
 
 ### `capture_pane`
 Captures the current terminal output of a pane.
